@@ -1,0 +1,2 @@
+# keep raw files LF so executors read them exactly as written
+* text=auto eol=lf
