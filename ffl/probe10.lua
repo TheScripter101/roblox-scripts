@@ -78,14 +78,15 @@ local ok, err = pcall(function()
 		return #PC:GetChildren(), #inventory(), LP:GetAttribute("PlacedChests") or "", LP:GetAttribute("IncomeRate")
 	end
 
-	local function place(label, str, count)
+	local function place(label, str, count, yOverride)
 		local p = freePoint()
 		if not p then log(label, "no free point") return false end
 		local wx, wz = CX - p.mx, CZ + p.dz
+		local y = yOverride or PLOT_Y
 		local c0, i0, a0, inc0 = state()
-		log(label, "str", str, "at", string.format("%.2f %.2f %.2f", wx, PLOT_Y, wz), "invBefore", i0, "incomeBefore", inc0)
+		log(label, "str", str, "at", string.format("%.2f %.2f %.2f", wx, y, wz), "invBefore", i0, "incomeBefore", inc0)
 		for _ = 1, (count or 1) do
-			PlaceChest:FireServer(Vector3.new(wx, PLOT_Y, wz), str)
+			PlaceChest:FireServer(Vector3.new(wx, y, wz), str)
 		end
 		task.wait(3)
 		local c1, i1, a1, inc1 = state()
@@ -115,8 +116,11 @@ local ok, err = pcall(function()
 	local inflated = (t or "5") .. ":7"
 	place("T2 inflated", inflated)
 
-	-- 3: top tier outright
-	place("T3 top", "9:7")
+	-- 3: does the server trust Y? legal string, 6 studs above floor
+	local inv3 = inventory()
+	if #inv3 >= 1 then
+		place("T3 ytest", inv3[#inv3], 1, PLOT_Y + 6)
+	end
 
 	-- 4: race on whatever we still own
 	local inv = inventory()
