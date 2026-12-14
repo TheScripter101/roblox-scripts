@@ -21,8 +21,11 @@ local function fire(name, ...)
 	if not r then
 		return false, "missing"
 	end
+	-- '...' is not visible inside a nested closure in Luau; capture it first
+	local argCount = select("#", ...)
+	local args = { ... }
 	local ok, err = pcall(function()
-		r:FireServer(...)
+		r:FireServer(table.unpack(args, 1, argCount))
 	end)
 	return ok, err
 end
