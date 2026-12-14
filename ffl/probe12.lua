@@ -1,4 +1,4 @@
-﻿-- ffl/probe12.lua - quiet two-way namecall logger, type-pattern dedupe
+-- ffl/probe12.lua - quiet two-way namecall logger, type-pattern dedupe
 -- Replaces probe11's logger, which printed one line per call because position
 -- args made every signature unique. This keeps ONE sample per
 -- (direction, remote, arg-type-pattern) and counts the rest.
