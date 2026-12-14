@@ -3,6 +3,12 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local LP = Players.LocalPlayer
+if not LP then
+	repeat
+		task.wait(0.1)
+	until Players.LocalPlayer
+	LP = Players.LocalPlayer
+end
 
 local Remotes = RS:FindFirstChild("Remotes")
 if not Remotes then
@@ -37,12 +43,15 @@ local function areaList()
 						local ok2, a = pcall(m.Get, id)
 						if ok2 and type(a) == "table" then
 							label = a.Name or a.Title or a.DisplayName
+							if type(label) ~= "string" then
+								label = nil
+							end
 						elseif ok2 and type(a) == "string" then
 							label = a
 						end
 					end
 					if type(id) == "number" then
-						list[#list + 1] = { id = id, label = label or ("Area " .. id) }
+						list[#list + 1] = { id = id, label = type(label) == "string" and label or ("Area " .. id) }
 					end
 				end
 			end
@@ -167,7 +176,7 @@ if #areas == 0 then
 end
 
 for i, a in ipairs(areas) do
-	button(string.format("%s  [%d]", a.label, a.id), 10 + i, 26, function()
+	button(string.format("%s  [%d]", tostring(a.label), a.id), 10 + i, 26, function()
 		local ok, err = fire("Areas", "Teleport", a.id)
 		setStatus(ok and ("teleport -> " .. a.label) or ("fail: " .. tostring(err)))
 	end)
